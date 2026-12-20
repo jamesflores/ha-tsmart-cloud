@@ -3,6 +3,10 @@
 Unofficial integration for tSmart / TCL heat pump water heaters that use the **tSmart** app.
 It reads the heater from the TCL IoT cloud every 60 seconds, and can change the setpoint, on/off and mode (experimental).
 
+> **Tested hardware:** so far this has only been tested on a **PowerBay 320L GEN III** heat pump
+> water heater. Other heaters that use the tSmart app may work, but their modes and readings may
+> differ. If you try it on another model, please open an issue saying which model and whether it worked.
+
 It needs three things from your tSmart account, which you capture once from the app's own login using **Proxyman** on a Mac:
 
 | What | Where it comes from |
@@ -75,12 +79,21 @@ Proxyman can't see inside an app on your phone without extra setup, so the easie
 - **Quit the tSmart app** (⌘Q) once you've copied the values, and don't log in or out of it again before setting up Home Assistant. A fresh login replaces the refresh token you just copied.
 - Turn Proxyman off, or quit it. Leaving it on routes all your Mac's traffic through it.
 
+> Not affiliated with tSmart or TCL. Use at your own risk.
+>
 > Treat the refresh token like a password: anyone who has it can control your heater.
 > Paste it only into Home Assistant.
 
 ---
 
 ## 5. Install the integration in Home Assistant
+
+**With HACS (recommended)**
+1. HACS → ⋮ (top right) → **Custom repositories**.
+2. Repository: `https://github.com/YOUR_GITHUB_USERNAME/ha-tsmart-cloud`, type **Integration** → Add.
+3. Search HACS for **tSmart Hot Water (cloud)** → Download → restart Home Assistant.
+
+**Manually**
 
 **With File editor + Terminal & SSH add-ons**
 1. File editor → folder icon → go to `/homeassistant` → upload icon → upload `tsmart_cloud.zip`.
