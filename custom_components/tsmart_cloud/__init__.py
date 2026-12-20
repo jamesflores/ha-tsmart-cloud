@@ -38,17 +38,6 @@ class TsmartCoordinator(DataUpdateCoordinator[dict]):
             raise UpdateFailed(str(e)) from e
         return shadow.get("state", {}).get("reported", {})
 
-    async def async_set(self, **values) -> None:
-        try:
-            await self.api.set_desired(values)
-        except TsmartAuthError as e:
-            raise ConfigEntryAuthFailed(str(e)) from e
-        except TsmartApiError as e:
-            raise UpdateFailed(str(e)) from e
-        # optimistic update, then confirm from the device a few seconds later
-        self.async_set_updated_data({**(self.data or {}), **values})
-        self.hass.loop.call_later(5, lambda: self.hass.async_create_task(self.async_request_refresh()))
-
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     d = entry.data

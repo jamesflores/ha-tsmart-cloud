@@ -25,6 +25,7 @@ SENSORS = [
     _temp("finTemperature", "Evaporator fin temperature"),
     _temp("exhaustTemperature", "Compressor exhaust temperature"),
     _temp("returnAirTemperature", "Return air temperature"),
+    _temp("targetTemperature", "Set temperature"),
     _temp("disinfectTemperature", "Disinfect temperature", enabled=False),
     SensorEntityDescription(key="rssi", name="Wi-Fi signal",
                             device_class=SensorDeviceClass.SIGNAL_STRENGTH,

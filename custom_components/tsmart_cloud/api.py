@@ -92,7 +92,7 @@ def sigv4_headers(method: str, host: str, path: str, body: bytes, creds: dict,
 
 
 class TsmartApi:
-    """Keeps every token fresh and reads/updates the device shadow."""
+    """Keeps every token fresh and reads the device shadow (read-only)."""
 
     def __init__(self, session: aiohttp.ClientSession, username: str, refresh_token: str,
                  app_id: str, user_id: str = "", client_id: str = DEFAULT_CLIENT_ID,
@@ -198,7 +198,7 @@ class TsmartApi:
         return self._creds  # type: ignore[return-value]
 
     # ---------------------------------------------------------------- shadow
-    async def _shadow(self, method: str, body: bytes = b"") -> dict:
+    async def _shadow(self, method: str, body: bytes = b"") -> dict:  # read-only: only GET is used
         creds = await self._ensure()
         path = f"/things/{self.thing_name}/shadow"
         headers = sigv4_headers(method, self.iot_host, path, body, creds)
@@ -255,8 +255,3 @@ class TsmartApi:
 
     async def get_shadow(self) -> dict:
         return await self._shadow("GET")
-
-    async def set_desired(self, values: dict[str, Any]) -> dict:
-        """EXPERIMENTAL: writes desired state. Not yet confirmed against the app's own writes."""
-        _LOGGER.debug("tSmart set desired %s", values)
-        return await self._shadow("POST", json.dumps({"state": {"desired": values}}).encode())

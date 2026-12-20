@@ -1,7 +1,7 @@
 # tSmart Hot Water (cloud) — Home Assistant integration
 
 Unofficial integration for tSmart / TCL heat pump water heaters that use the **tSmart** app.
-It reads the heater from the TCL IoT cloud every 60 seconds, and can change the setpoint, on/off and mode (experimental).
+It **reads** the heater from the TCL IoT cloud every 60 seconds. It is **read-only**: it never changes any setting on the heater (use the tSmart app for that).
 
 > **Tested hardware:** so far this has only been tested on a **PowerBay 320L GEN III** heat pump
 > water heater. Other heaters that use the tSmart app may work, but their modes and readings may
@@ -81,7 +81,7 @@ Proxyman can't see inside an app on your phone without extra setup, so the easie
 
 > Not affiliated with tSmart or TCL. Use at your own risk.
 >
-> Treat the refresh token like a password: anyone who has it can control your heater.
+> Treat the refresh token like a password: anyone who has it can sign in to your tSmart account and control your heater.
 > Paste it only into Home Assistant.
 
 ---
@@ -119,7 +119,8 @@ Then restart Home Assistant (**Settings → System → ⋮ → Restart Home Assi
 
 You get one device, **Hot Water Heat Pump**, with:
 
-- **Water heater:** tank temperature, setpoint (30–60 °C), on/off, mode (Eco; other modes show as `mode_N`)
+- **Water heater (display only):** tank temperature, setpoint, on/off, mode (Eco; other modes show as `mode_N`)
+- **Set temperature** sensor
 - **Temperatures:** tank, tank top, tank bottom, air, evaporator fin, compressor exhaust, return air
 - **Running states:** compressor, fan, electric booster, defrost, disinfect cycle, holiday mode, child lock, fault
 - **Diagnostics:** Wi-Fi signal, expansion valve steps, raw mode number, error codes
@@ -130,7 +131,7 @@ You get one device, **Hot Water Heat Pump**, with:
 
 - **Don't reuse the same refresh token elsewhere.** Every renewal replaces it, so whichever program renews last "owns" it. Don't run the probe script (below) after setting up Home Assistant.
 - **If tSmart stops accepting the token**, Home Assistant shows a **Re-authenticate** prompt. Repeat step 4 and paste the new refresh token.
-- **Control is experimental.** Changes are written to the heater's cloud "desired" state. Check the app after your first change from HA.
+- **Read-only by design.** The integration only reads the heater's cloud state; it has no code that writes to it.
 - **Electricity use isn't included.** The app's kWh figures come from an API protected by a signature we can't reproduce. A smart plug on the heater gives better live figures anyway.
 
 ---
