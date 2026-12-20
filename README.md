@@ -119,11 +119,14 @@ Then restart Home Assistant (**Settings → System → ⋮ → Restart Home Assi
 
 You get one device, **Hot Water Heat Pump**, with:
 
-- **Water heater (display only):** tank temperature, setpoint, on/off, mode (Eco; other modes show as `mode_N`)
-- **Set temperature** sensor
+- **Water heater (display only):** tank temperature, setpoint, on/off, mode (*Eco*, *Standard*, *Turbo*; anything else shows as `mode_N`)
+- **Set temperature**
+- **Hot water level:** the app's 0–5 gauge (attribute `percent` gives 0–100 %)
+- **Heating schedule:** the app's daily timer, e.g. `10:00–15:00`, or `Off` (attributes give start/end)
+- **Energy today** and **Energy yesterday** (kWh): the heater's own figures from TSmart, updated every 15 minutes. *Energy today* can be added to Home Assistant's **Energy dashboard** as an individual device. Attribute `hourly_kwh` has the hour-by-hour figures.
 - **Temperatures:** tank, tank top, tank bottom, air, evaporator fin, compressor exhaust, return air
 - **Running states:** compressor, fan, electric booster, defrost, disinfect cycle, holiday mode, child lock, fault
-- **Diagnostics:** Wi-Fi signal, expansion valve steps, raw mode number, error codes
+- **Diagnostics:** Wi-Fi signal, expansion valve steps, raw mode number, error codes, electricity price stage
 
 ---
 
@@ -132,15 +135,17 @@ You get one device, **Hot Water Heat Pump**, with:
 - **Don't reuse the same refresh token elsewhere.** Every renewal replaces it, so whichever program renews last "owns" it. Don't run the probe script (below) after setting up Home Assistant.
 - **If TSmart stops accepting the token**, Home Assistant shows a **Re-authenticate** prompt. Repeat step 4 and paste the new refresh token.
 - **Read-only by design.** The integration only reads the heater's cloud state; it has no code that writes to it.
-- **Electricity use isn't included (yet).** See *Power and energy data* below.
+- **Daily mode reset:** PowerBay Gen III heaters return to *Standard* mode after 24 hours in Eco or Turbo (per the manual), so expect the mode to change by itself.
 
 ---
 
-## Power and energy data: use a smart plug
+## Power and energy data
 
-The integration reads temperatures and running states, but **not electricity use**. The TSmart app's kWh figures come from a separate API that requires a request signature that hasn't been worked out yet. Getting kWh from the app is planned for a later version.
+**Without a plug:** the integration provides *Energy today* / *Energy yesterday*, the heater's own kWh figures (the same numbers the TSmart app shows). Add *Energy today* to the Energy dashboard for daily, monthly and yearly totals. These are hourly-resolution figures from the cloud, not live watts.
 
-For now, put an **energy-monitoring smart plug** on the heater's power supply (the author uses a Meross plug). Choose one rated for the heater's draw (check the label for the booster element's wattage), or use a monitoring device on the circuit instead. Never overload a plug.
+**With a plug (recommended if you want live watts or exact costs):** put an **energy-monitoring smart plug** on the heater's power supply (the author uses a Meross plug). Choose one rated for the heater's draw (check the label for the booster element's wattage), or use a monitoring device on the circuit instead. Never overload a plug.
+
+On the author's heater the TSmart figures read about **25 % lower** than the plug: the plug measures everything at the wall (including ~2.5 W standby around the clock), while the heater appears to count only its own heating. Use the plug for cost, and the TSmart figure for comparison.
 
 The plug gives you live **watts** and cumulative **kWh** in Home Assistant, and you can marry them up with this integration's data on a dashboard. For example:
 

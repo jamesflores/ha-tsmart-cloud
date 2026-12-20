@@ -11,6 +11,7 @@ import base64
 import datetime as dt
 import hashlib
 import hmac
+import uuid
 import json
 import logging
 import time
@@ -223,9 +224,37 @@ class TsmartApi:
         await self._renew_cognito()
         await self._renew_aws()
 
+    def _signed(self) -> dict[str, str]:
+        """Headers for TSmart's edge API: sign = md5(timestamp_ms + nonce + accessToken)."""
+        ts, nonce = str(int(time.time() * 1000)), uuid.uuid4().hex
+        sign = hashlib.md5((ts + nonce + self._saas).encode()).hexdigest()
+        return {**APP_HEADERS, "accessToken": self._saas, "nonce": nonce,
+                "timestamp": ts, "sign": sign}
+
+    async def get_energy(self, year: int, month: int, day: int | None = None) -> dict:
+        """The heater's own electricity figures (kWh). Day view = hourly, month view = daily."""
+        await self._ensure()
+        path = f"/v3/ac/{self.thing_name}/power/consumption/info/{year}/{month:02d}"
+        if day is not None:
+            path += f"/{day:02d}"
+        for attempt in (1, 2):
+            try:
+                async with self._s.get(EDGE_BASE + path, headers=self._signed(),
+                                       timeout=TIMEOUT) as r:
+                    j = await r.json(content_type=None)
+            except (aiohttp.ClientError, TimeoutError, ValueError) as e:
+                raise TsmartApiError(f"energy request failed: {e}") from e
+            if str(_find(j, "code")) == "0":
+                return j.get("data") or {}
+            if attempt == 1:
+                # access token may be stale: get a fresh one and retry once
+                self._ctok_exp = 0
+                await self._ensure()
+        raise TsmartApiError(f"energy: code={_find(j, 'code')} {_find(j, 'message', 'msg')}")
+
     async def get_things(self) -> list[dict]:
         """Devices on the account: [{'id': deviceId, 'name': nickname}]. Best effort."""
-        headers = {**APP_HEADERS, "accessToken": self._saas}
+        headers = self._signed()
         try:
             async with self._s.post(f"{EDGE_BASE}/v3/user/get_things", json={},
                                     headers=headers, timeout=TIMEOUT) as r:

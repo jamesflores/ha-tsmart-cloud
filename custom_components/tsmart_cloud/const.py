@@ -18,6 +18,8 @@ IOT_HOST = "a32nmtbulflf8i-ats.iot.ap-southeast-1.amazonaws.com"
 APP_HEADERS = {"Content-Type": "application/json", "platform": "ios", "appVersion": "5.4.2"}
 
 SCAN_INTERVAL_SECONDS = 60
+ENERGY_SCAN_MINUTES = 15
 
-# workMode values seen so far. Others show as "mode_<n>".
-WORK_MODES = {1: "eco"}
+# workMode values (PowerBay Gen III): 1 = ECO, 2 = Standard (the daily default),
+# 3 = Turbo (from the manual's order; not yet seen). Others show as "mode_<n>".
+WORK_MODES = {1: "eco", 2: "standard", 3: "turbo"}

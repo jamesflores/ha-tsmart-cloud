@@ -10,11 +10,12 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util import dt as dt_util
 
 from .api import TsmartApi, TsmartApiError, TsmartAuthError
 from .const import (CONF_APP_ID, CONF_CLIENT_ID, CONF_IOT_HOST, CONF_REFRESH_TOKEN,
-                    CONF_THING_NAME, CONF_USER_ID, DEFAULT_CLIENT_ID, DOMAIN, IOT_HOST,
-                    SCAN_INTERVAL_SECONDS)
+                    CONF_THING_NAME, CONF_USER_ID, DEFAULT_CLIENT_ID, DOMAIN,
+                    ENERGY_SCAN_MINUTES, IOT_HOST, SCAN_INTERVAL_SECONDS)
 
 _LOGGER = logging.getLogger(__name__)
 PLATFORMS = [Platform.WATER_HEATER, Platform.SENSOR, Platform.BINARY_SENSOR]
@@ -39,6 +40,30 @@ class TsmartCoordinator(DataUpdateCoordinator[dict]):
         return shadow.get("state", {}).get("reported", {})
 
 
+class TsmartEnergyCoordinator(DataUpdateCoordinator[dict]):
+    """The heater's own kWh figures from TSmart (today, yesterday, hourly)."""
+
+    def __init__(self, hass: HomeAssistant, api: TsmartApi) -> None:
+        super().__init__(hass, _LOGGER, name=f"{DOMAIN}_energy",
+                         update_interval=timedelta(minutes=ENERGY_SCAN_MINUTES))
+        self.api = api
+
+    async def _async_update_data(self) -> dict:
+        now = dt_util.now()
+        try:
+            data = await self.api.get_energy(now.year, now.month, now.day)
+        except TsmartAuthError as e:
+            raise ConfigEntryAuthFailed(str(e)) from e
+        except TsmartApiError as e:
+            raise UpdateFailed(str(e)) from e
+        cur = data.get("currStatisticsRes") or {}
+        before = data.get("beforeStatisticsRes") or {}
+        hourly = {str(h.get("date", ""))[-2:]: h.get("consumption")
+                  for h in data.get("consumptionDetails") or [] if isinstance(h, dict)}
+        return {"today": cur.get("totalElectricity"), "today_date": cur.get("date"),
+                "yesterday": before.get("totalElectricity"), "hourly": hourly}
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     d = entry.data
 
@@ -53,6 +78,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                     on_refresh_token=save_refresh_token)
     coordinator = TsmartCoordinator(hass, entry, api)
     await coordinator.async_config_entry_first_refresh()
+    coordinator.energy = TsmartEnergyCoordinator(hass, api)
+    # energy is a bonus: don't fail setup if TSmart's energy service is down
+    await coordinator.energy.async_refresh()
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
