@@ -30,7 +30,7 @@ class TsmartConfigFlow(ConfigFlow, domain=DOMAIN):
     def _make_api(self, username: str, refresh_token: str, app_id: str) -> TsmartApi:
         self._rt = refresh_token
 
-        def keep(rt: str) -> None:  # tSmart rotates the refresh token on each renewal
+        def keep(rt: str) -> None:  # TSmart rotates the refresh token on each renewal
             self._rt = rt
 
         return TsmartApi(async_get_clientsession(self.hass), username, refresh_token, app_id,

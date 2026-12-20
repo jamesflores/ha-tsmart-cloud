@@ -17,7 +17,7 @@ class TsmartEntity(CoordinatorEntity):
         self._attr_unique_id = f"{thing}_{key}"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, thing)}, name="Hot Water Heat Pump",
-            manufacturer="tSmart / TCL", model="Heat pump water heater")
+            manufacturer="PowerBay", model="Heat pump water heater (TSmart)")
 
     def _v(self, key: str | None = None):
         return (self.coordinator.data or {}).get(key or self._key)

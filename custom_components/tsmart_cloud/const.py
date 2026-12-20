@@ -1,4 +1,4 @@
-"""Constants for the tSmart cloud integration."""
+"""Constants for the TSmart cloud integration."""
 DOMAIN = "tsmart_cloud"
 
 CONF_REFRESH_TOKEN = "refresh_token"

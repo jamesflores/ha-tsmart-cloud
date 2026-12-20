@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-tSmart / TCL IoT water heater probe - refresh-token edition. Runs on YOUR Mac.
+TSmart / TCL IoT water heater probe - refresh-token edition. Runs on YOUR Mac.
 Nothing secret is printed: values are shown only as lengths.
 
 You supply (in tsmart_config.json, or typed in when asked):
-  username       your tSmart login email
+  username       your TSmart login email
   refresh_token  "refreshToken" from the account/login RESPONSE in Proxyman
   token          (optional) "token" from the same response - lets us test the rest of the chain now
   client_id      the clientId=... value from the account/login URL

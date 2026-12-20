@@ -1,4 +1,4 @@
-"""tSmart / TCL IoT cloud client.
+"""TSmart cloud client (the TSmart app runs on TCL's IoT platform, hbr-cloud.com).
 
 Chain:  refreshToken --(/account/refreshToken)--> ssoToken (30 days, refresh token rotates)
         ssoToken --(/v3/auth/refresh_tokens)--> cognitoId + cognitoToken (~2 h)
@@ -131,7 +131,7 @@ class TsmartApi:
         new_rt = _find(j, "refreshtoken", "refreshToken")
         if not token:
             msg = _find(j, "msg", "message")
-            _LOGGER.warning("tSmart refresh rejected: status=%s msg=%s", _find(j, "status", "code"), msg)
+            _LOGGER.warning("TSmart refresh rejected: status=%s msg=%s", _find(j, "status", "code"), msg)
             raise TsmartAuthError(str(msg))
         self._sso, self._sso_exp = token, jwt_exp(token) or time.time() + 7 * 86400
         user = j.get("user") or {}
@@ -147,7 +147,7 @@ class TsmartApi:
                 res = self._on_rt(new_rt)
                 if res is not None:
                     await res
-        _LOGGER.debug("tSmart ssoToken renewed, valid until %s", time.ctime(self._sso_exp))
+        _LOGGER.debug("TSmart ssoToken renewed, valid until %s", time.ctime(self._sso_exp))
 
     async def _renew_cognito(self) -> None:
         body = {"appId": self.app_id, "ssoToken": self._sso, "lang": "en", "userId": self.user_id}

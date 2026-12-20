@@ -1,4 +1,4 @@
-"""tSmart hot water heat pump (TCL IoT cloud)."""
+"""PowerBay / TSmart hot water heat pump (TSmart cloud, read-only)."""
 from __future__ import annotations
 
 import logging
@@ -43,7 +43,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     d = entry.data
 
     def save_refresh_token(new_rt: str) -> None:
-        # tSmart issues a new refresh token on every renewal - keep the latest
+        # TSmart issues a new refresh token on every renewal - keep the latest
         hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_REFRESH_TOKEN: new_rt})
 
     api = TsmartApi(async_get_clientsession(hass), d[CONF_USERNAME], d[CONF_REFRESH_TOKEN],

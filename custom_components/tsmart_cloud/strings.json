@@ -2,10 +2,10 @@
   "config": {
     "step": {
       "user": {
-        "title": "tSmart hot water",
-        "description": "Get these by logging in to the tSmart app with Proxyman (or similar) running.\n\n- Refresh token: \"refreshtoken\" in the account/login response\n- App ID: \"appId\" in the /v3/auth/refresh_tokens request\n\nThe heater is found automatically and the token is renewed by Home Assistant from now on.",
+        "title": "TSmart hot water",
+        "description": "Get these by logging in to the TSmart app with Proxyman (or similar) running.\n\n- Refresh token: \"refreshtoken\" in the account/login response\n- App ID: \"appId\" in the /v3/auth/refresh_tokens request\n\nThe heater is found automatically and the token is renewed by Home Assistant from now on.",
         "data": {
-          "username": "tSmart account email",
+          "username": "TSmart account email",
           "refresh_token": "Refresh token",
           "app_id": "App ID"
         }
@@ -24,16 +24,16 @@
         }
       },
       "reauth_confirm": {
-        "title": "tSmart needs a new refresh token",
-        "description": "Log in to the tSmart app with Proxyman running and paste the refreshtoken from the account/login response.",
+        "title": "TSmart needs a new refresh token",
+        "description": "Log in to the TSmart app with Proxyman running and paste the refreshtoken from the account/login response.",
         "data": {
           "refresh_token": "Refresh token"
         }
       }
     },
     "error": {
-      "invalid_auth": "tSmart rejected the refresh token or email.",
-      "cannot_connect": "Could not reach tSmart / AWS - check the App ID.",
+      "invalid_auth": "TSmart rejected the refresh token or email.",
+      "cannot_connect": "Could not reach TSmart / AWS - check the App ID.",
       "no_device": "Couldn't read that device - check the deviceId."
     },
     "abort": {
