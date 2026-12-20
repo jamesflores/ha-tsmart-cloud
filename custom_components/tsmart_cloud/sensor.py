@@ -35,8 +35,9 @@ SENSORS = [
     SensorEntityDescription(key="expansionValveOpen", name="Expansion valve steps",
                             state_class=SensorStateClass.MEASUREMENT,
                             entity_category=EntityCategory.DIAGNOSTIC),
-    SensorEntityDescription(key="waterTankCapacity", name="Hot water level",
-                            icon="mdi:water-percent", state_class=SensorStateClass.MEASUREMENT),
+    SensorEntityDescription(key="waterTankCapacity", name="Hot water level (raw)",
+                            icon="mdi:water-percent", state_class=SensorStateClass.MEASUREMENT,
+                            entity_category=EntityCategory.DIAGNOSTIC),
     SensorEntityDescription(key="dayTimer", name="Heating schedule", icon="mdi:timer-outline"),
     SensorEntityDescription(key="electricityPriceStage", name="Electricity price stage",
                             icon="mdi:cash-clock", entity_category=EntityCategory.DIAGNOSTIC),
@@ -46,6 +47,10 @@ SENSORS = [
                             entity_category=EntityCategory.DIAGNOSTIC),
 ]
 
+
+HOT_WATER_PERCENT = SensorEntityDescription(
+    key="hot_water_percent", name="Hot water remaining", native_unit_of_measurement="%",
+    state_class=SensorStateClass.MEASUREMENT, suggested_display_precision=0)
 
 ENERGY_TODAY = SensorEntityDescription(
     key="energy_today", name="Energy today", device_class=SensorDeviceClass.ENERGY,
@@ -75,6 +80,7 @@ def decode_day_timer(v):
 async def async_setup_entry(hass, entry, async_add_entities):
     c = entry.runtime_data
     entities = [TsmartSensor(c, d) for d in SENSORS]
+    entities.append(TsmartHotWaterPercent(c, HOT_WATER_PERCENT))
     entities += [TsmartEnergySensor(c.energy, ENERGY_TODAY, "today"),
                  TsmartEnergySensor(c.energy, ENERGY_YESTERDAY, "yesterday")]
     async_add_entities(entities)
@@ -103,6 +109,36 @@ class TsmartSensor(TsmartEntity, SensorEntity):
             return {"scale": "0-5 (as the app's gauge)",
                     "percent": round(v * 20) if isinstance(v, (int, float)) else None}
         return None
+
+
+class TsmartHotWaterPercent(TsmartEntity, SensorEntity):
+    """The app's 0-5 hot water gauge as 0-100 %, with a battery-style icon."""
+
+    def __init__(self, coordinator, description: SensorEntityDescription) -> None:
+        super().__init__(coordinator, description.key)
+        self.entity_description = description
+
+    @property
+    def native_value(self):
+        v = self._v("waterTankCapacity")
+        if not isinstance(v, (int, float)):
+            return None
+        return max(0, min(100, round(v * 20)))
+
+    @property
+    def icon(self):
+        pct = self.native_value
+        if pct is None:
+            return "mdi:battery-unknown"
+        if pct <= 5:
+            return "mdi:battery-outline"
+        if pct >= 95:
+            return "mdi:battery"
+        return f"mdi:battery-{max(10, min(90, int(round(pct / 10.0)) * 10))}"
+
+    @property
+    def extra_state_attributes(self):
+        return {"level": self._v("waterTankCapacity"), "scale": "app gauge 0-5, 5 = full"}
 
 
 class TsmartEnergySensor(TsmartEntity, SensorEntity):

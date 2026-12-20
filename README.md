@@ -121,7 +121,7 @@ You get one device, **Hot Water Heat Pump**, with:
 
 - **Water heater (display only):** tank temperature, setpoint, on/off, mode (*Eco*, *Standard*, *Turbo*; anything else shows as `mode_N`)
 - **Set temperature**
-- **Hot water level:** the app's 0–5 gauge (attribute `percent` gives 0–100 %)
+- **Hot water remaining:** the app's hot water gauge as 0–100 %, with a battery-style icon (the raw 0–5 value is a diagnostic sensor)
 - **Heating schedule:** the app's daily timer, e.g. `10:00–15:00`, or `Off` (attributes give start/end)
 - **Energy today** and **Energy yesterday** (kWh): the heater's own figures from TSmart, updated every 15 minutes. *Energy today* can be added to Home Assistant's **Energy dashboard** as an individual device. Attribute `hourly_kwh` has the hour-by-hour figures.
 - **Temperatures:** tank, tank top, tank bottom, air, evaporator fin, compressor exhaust, return air
