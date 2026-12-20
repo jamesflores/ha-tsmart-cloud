@@ -90,7 +90,7 @@ Proxyman can't see inside an app on your phone without extra setup, so the easie
 
 **With HACS (recommended)**
 1. HACS → ⋮ (top right) → **Custom repositories**.
-2. Repository: `https://github.com/YOUR_GITHUB_USERNAME/ha-tsmart-cloud`, type **Integration** → Add.
+2. Repository: `https://github.com/jamesflores/ha-tsmart-cloud`, type **Integration** → Add.
 3. Search HACS for **tSmart Hot Water (cloud)** → Download → restart Home Assistant.
 
 **Manually**

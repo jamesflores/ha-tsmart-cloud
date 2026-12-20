@@ -1,10 +1,13 @@
 {
   "domain": "tsmart_cloud",
   "name": "tSmart Hot Water (cloud)",
-  "codeowners": [],
+  "codeowners": [
+    "@jamesflores"
+  ],
   "config_flow": true,
-  "documentation": "https://github.com/",
+  "documentation": "https://github.com/jamesflores/ha-tsmart-cloud",
   "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/jamesflores/ha-tsmart-cloud/issues",
   "requirements": [],
   "version": "0.2.3"
 }
