@@ -1,0 +1,44 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "tSmart hot water",
+        "description": "Get these by logging in to the tSmart app with Proxyman (or similar) running.\n\n- Refresh token: \"refreshtoken\" in the account/login response\n- App ID: \"appId\" in the /v3/auth/refresh_tokens request\n\nThe heater is found automatically and the token is renewed by Home Assistant from now on.",
+        "data": {
+          "username": "tSmart account email",
+          "refresh_token": "Refresh token",
+          "app_id": "App ID"
+        }
+      },
+      "pick": {
+        "title": "Choose the heater",
+        "data": {
+          "thing_name": "Device"
+        }
+      },
+      "manual": {
+        "title": "Device not found automatically",
+        "description": "Enter the deviceId from the /v3/user/get_things response in Proxyman (e.g. DvizGwAAAAE).",
+        "data": {
+          "thing_name": "Device ID (deviceId)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "tSmart needs a new refresh token",
+        "description": "Log in to the tSmart app with Proxyman running and paste the refreshtoken from the account/login response.",
+        "data": {
+          "refresh_token": "Refresh token"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "tSmart rejected the refresh token or email.",
+      "cannot_connect": "Could not reach tSmart / AWS - check the App ID.",
+      "no_device": "Couldn't read that device - check the deviceId."
+    },
+    "abort": {
+      "already_configured": "This heater is already set up.",
+      "reauth_successful": "Refresh token updated."
+    }
+  }
+}

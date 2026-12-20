@@ -1,0 +1,138 @@
+# tSmart Hot Water (cloud) — Home Assistant integration
+
+Unofficial integration for tSmart / TCL heat pump water heaters that use the **tSmart** app.
+It reads the heater from the TCL IoT cloud every 60 seconds, and can change the setpoint, on/off and mode (experimental).
+
+It needs three things from your tSmart account, which you capture once from the app's own login using **Proxyman** on a Mac:
+
+| What | Where it comes from |
+|---|---|
+| Account email | Your tSmart login |
+| Refresh token | `refreshtoken` in the **account/login** response |
+| App ID | `appId` in the **/v3/auth/refresh_tokens** request |
+
+After setup, Home Assistant renews the tokens by itself. The refresh token lasts about a year and is replaced with a fresh one each time HA renews it.
+
+---
+
+## 1. Before you start: give your tSmart account a password
+
+If you signed up to tSmart with **Google, Apple or Facebook**, add a password to the account first. Look in the app's account or profile settings for an option like "Set password" or "Change password". The wording varies between app versions.
+
+- Your account then has a normal **email + password** login. Use that email in the Home Assistant form.
+- If the social login ever stops working, or you need to log in again to capture a new refresh token, you can still get in with email and password.
+
+The integration itself has been tested with an account that signed in with Google. The email in the form must be the **email on your tSmart account** (shown in the app's profile).
+
+---
+
+## 2. Install the tSmart app on your Mac
+
+Proxyman can't see inside an app on your phone without extra setup, so the easiest way is to run the iPhone app **on the Mac**.
+
+1. You need a Mac with Apple silicon (M1 or later).
+2. Open the **App Store** on the Mac and search for **tSmart**.
+3. Click the **iPhone & iPad Apps** tab in the results and install it.
+4. Open it once, but **don't log in yet**. If it's already logged in, log out from its profile page.
+
+(If tSmart doesn't appear under iPhone & iPad Apps on your Mac, you'll need to capture from an iPhone instead. Proxyman has an "iOS device" guide under **Certificate → Install Certificate on iOS**.)
+
+---
+
+## 3. Set up Proxyman
+
+1. Download **Proxyman** from <https://proxyman.com> (the free version is enough) and open it.
+2. Install its certificate: **Certificate → Install Certificate on this Mac…** → follow the prompts. Choose the automatic option and enter your Mac password when asked.
+3. Make sure Proxyman is capturing. The top bar should show it is recording, and that the macOS proxy is on.
+4. Turn on HTTPS decryption for tSmart's servers:
+   - **Tools → SSL Proxying List…** → **+** → add `*.hbr-cloud.com`
+
+---
+
+## 4. Capture the login
+
+1. In Proxyman, type `hbr-cloud` in the filter box so you only see tSmart traffic.
+2. In the tSmart app, **log in** (email + password, or your social login).
+3. Wait until the app shows your heater.
+
+### Refresh token
+- In Proxyman, find **`sg.hbr-cloud.com/account/login`** (a **POST**).
+- Click it → **Response** → **Body**.
+- Copy the value of **`refreshtoken`**: the long string between the quotes, without the quotes.
+- (`token` is right next to it. You don't need it.)
+
+### App ID
+- Find **`/v3/auth/refresh_tokens`** (a POST to `prod-edge-sgp.hbr-cloud.com`).
+- Click it → **Request** → **Body**.
+- Copy the value of **`appId`**.
+
+### Device ID (only if Home Assistant asks)
+- Find **`prod-edge-sgp.hbr-cloud.com/v3/user/get_things`** (a POST).
+- Click it → **Response** → **Body**.
+- Copy the value of **`deviceId`** for your heater (for example `DvizGwAAAAE`). If you have several devices, pick the one whose name matches the heater in the app.
+
+### Then
+- **Quit the tSmart app** (⌘Q) once you've copied the values, and don't log in or out of it again before setting up Home Assistant. A fresh login replaces the refresh token you just copied.
+- Turn Proxyman off, or quit it. Leaving it on routes all your Mac's traffic through it.
+
+> Treat the refresh token like a password: anyone who has it can control your heater.
+> Paste it only into Home Assistant.
+
+---
+
+## 5. Install the integration in Home Assistant
+
+**With File editor + Terminal & SSH add-ons**
+1. File editor → folder icon → go to `/homeassistant` → upload icon → upload `tsmart_cloud.zip`.
+2. Terminal:
+   ```
+   cd /homeassistant
+   unzip -o tsmart_cloud.zip 'custom_components/*'
+   rm tsmart_cloud.zip
+   ```
+
+**Or with the Samba share add-on:** copy the `custom_components/tsmart_cloud` folder into `config/custom_components/`.
+
+Then restart Home Assistant (**Settings → System → ⋮ → Restart Home Assistant**).
+
+---
+
+## 6. Add it
+
+**Settings → Devices & services → Add integration → "tSmart Hot Water (cloud)"**
+
+1. Enter your **email**, the **refresh token** and the **App ID** → Submit.
+2. If you have one heater, it's found automatically. If you're asked for a **device ID**, enter the `deviceId` from step 4.
+
+You get one device, **Hot Water Heat Pump**, with:
+
+- **Water heater:** tank temperature, setpoint (30–60 °C), on/off, mode (Eco; other modes show as `mode_N`)
+- **Temperatures:** tank, tank top, tank bottom, air, evaporator fin, compressor exhaust, return air
+- **Running states:** compressor, fan, electric booster, defrost, disinfect cycle, holiday mode, child lock, fault
+- **Diagnostics:** Wi-Fi signal, expansion valve steps, raw mode number, error codes
+
+---
+
+## Good to know
+
+- **Don't reuse the same refresh token elsewhere.** Every renewal replaces it, so whichever program renews last "owns" it. Don't run the probe script (below) after setting up Home Assistant.
+- **If tSmart stops accepting the token**, Home Assistant shows a **Re-authenticate** prompt. Repeat step 4 and paste the new refresh token.
+- **Control is experimental.** Changes are written to the heater's cloud "desired" state. Check the app after your first change from HA.
+- **Electricity use isn't included.** The app's kWh figures come from an API protected by a signature we can't reproduce. A smart plug on the heater gives better live figures anyway.
+
+---
+
+## Optional: test from the Mac first (`tools/tsmart_probe.py`)
+
+Use this script to check your values outside Home Assistant.
+
+```
+python3 -m venv ~/tsmart && source ~/tsmart/bin/activate
+pip install requests boto3
+python3 tools/tsmart_probe.py          # first run creates tsmart_config.json
+```
+
+1. Fill in `username` (email), `user_id` (the 15-digit `username` value in the login response), `app_id`, and `thing_name` (the `deviceId`).
+2. Run it again and paste the refresh token when asked.
+
+It prints the heater's readings and saves the **renewed** refresh token in `tsmart_config.json`. If you then set up Home Assistant, use that **new** token. The one you captured has been replaced.
