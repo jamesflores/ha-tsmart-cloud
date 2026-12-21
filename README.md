@@ -71,9 +71,11 @@ Proxyman can't see inside an app on your phone without extra setup, so the easie
 - Copy the value of **`appId`**.
 
 ### Device ID (only if Home Assistant asks)
-- Find **`prod-edge-sgp.hbr-cloud.com/v3/user/get_things`** (a POST).
-- Click it → **Response** → **Body**.
-- Copy the value of **`deviceId`** for your heater (for example `DvizGwAAAAE`). If you have several devices, pick the one whose name matches the heater in the app.
+Usually the heater is found automatically. If Home Assistant asks for a **Device ID**, the easiest place to find it is the TSmart app itself:
+
+- Open your **water heater** in the app → **More device information** → **Device ID** (for example `DvizGwAAAAE`).
+
+Or from Proxyman: find **`prod-edge-sgp.hbr-cloud.com/v3/user/get_things`** (a POST) → **Response** → **Body**, and copy **`deviceId`** for your heater. If you have several devices, pick the one whose name matches the heater in the app.
 
 ### Then
 - **Quit the TSmart app** (⌘Q) once you've copied the values, and don't log in or out of it again before setting up Home Assistant. A fresh login replaces the refresh token you just copied.
@@ -115,7 +117,7 @@ Then restart Home Assistant (**Settings → System → ⋮ → Restart Home Assi
 **Settings → Devices & services → Add integration → "TSmart Hot Water (cloud)"**
 
 1. Enter your **email**, the **refresh token** and the **App ID** → Submit.
-2. If you have one heater, it's found automatically. If you're asked for a **device ID**, enter the `deviceId` from step 4.
+2. If you have one heater, it's found automatically. If you're asked for a **Device ID**, copy it from the TSmart app: water heater → **More device information** → **Device ID**.
 
 You get one device, **Hot Water Heat Pump**, with:
 
